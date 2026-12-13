@@ -1,0 +1,20 @@
+{
+  "name": "swiftcart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SwiftCart storefront and dark-store operations dashboard",
+  "main": "backend.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node backend.js",
+    "check": "node --check backend.js && node --check data-store.js && node --check export.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "xlsx": "^0.18.5"
+  }
+}
