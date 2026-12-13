@@ -40,6 +40,15 @@
             }
         }
     </script>
+    <script>
+        try {
+            if (localStorage.getItem('swiftcart-admin-theme') === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        } catch (error) {
+            console.warn('Could not load the saved admin theme:', error);
+        }
+    </script>
     <style>
         .radar-grid {
             background-image: radial-gradient(rgba(139, 92, 246, 0.15) 1px, transparent 1px);
@@ -48,11 +57,83 @@
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #111827; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
+
+        html.light-theme,
+        html.light-theme body {
+            color-scheme: light;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        html.light-theme [class~="bg-slate-950"] { background-color: #ffffff !important; }
+        html.light-theme [class~="bg-slate-950/60"],
+        html.light-theme [class~="bg-slate-950/70"],
+        html.light-theme [class~="bg-slate-950/80"],
+        html.light-theme [class~="bg-slate-950/95"] { background-color: #f8fafc !important; }
+        html.light-theme [class~="bg-slate-900"],
+        html.light-theme [class~="bg-slate-900/90"],
+        html.light-theme [class~="bg-slate-900/95"] { background-color: #ffffff !important; }
+        html.light-theme [class~="bg-slate-900/40"],
+        html.light-theme [class~="bg-slate-900/60"],
+        html.light-theme [class~="bg-slate-900/70"],
+        html.light-theme [class~="bg-slate-900/80"] { background-color: #f8fafc !important; }
+        html.light-theme [class~="bg-slate-800"] { background-color: #e2e8f0 !important; }
+        html.light-theme [class~="bg-slate-700"] { background-color: #cbd5e1 !important; }
+
+        html.light-theme [class~="border-slate-800"],
+        html.light-theme [class~="border-slate-800/80"],
+        html.light-theme [class~="border-slate-800/70"],
+        html.light-theme [class~="border-slate-700"] { border-color: #cbd5e1 !important; }
+        html.light-theme [class~="bg-red-950/40"] { background-color: #fef2f2 !important; }
+        html.light-theme [class~="border-red-900/50"] { border-color: #fecaca !important; }
+        html.light-theme [class~="bg-rose-950/60"] { background-color: #fff1f2 !important; }
+        html.light-theme [class~="border-rose-800/40"] { border-color: #fecdd3 !important; }
+        html.light-theme [class~="bg-amber-950/60"] { background-color: #fff7ed !important; }
+        html.light-theme [class~="bg-amber-900/60"]:hover { background-color: #ffedd5 !important; }
+        html.light-theme [class~="border-amber-800/50"] { border-color: #fed7aa !important; }
+        html.light-theme [class~="bg-purple-900/40"] { background-color: #f3e8ff !important; }
+        html.light-theme [class~="border-purple-700/50"] { border-color: #e9d5ff !important; }
+        html.light-theme [class~="bg-emerald-500/10"] { background-color: #ecfdf5 !important; }
+        html.light-theme [class~="border-emerald-500/20"] { border-color: #a7f3d0 !important; }
+        html.light-theme [class~="text-white"] { color: #0f172a !important; }
+        html.light-theme [class~="text-slate-100"] { color: #0f172a !important; }
+        html.light-theme [class~="text-slate-200"] { color: #334155 !important; }
+        html.light-theme [class~="text-slate-300"] { color: #475569 !important; }
+        html.light-theme [class~="text-slate-400"],
+        html.light-theme [class~="text-slate-500"] { color: #64748b !important; }
+        html.light-theme [class~="text-red-300"],
+        html.light-theme [class~="text-red-400/80"],
+        html.light-theme [class~="text-rose-300"],
+        html.light-theme [class~="text-rose-400"] { color: #be123c !important; }
+        html.light-theme [class~="text-amber-300"],
+        html.light-theme [class~="text-amber-400"],
+        html.light-theme [class~="text-yellow-400"] { color: #a16207 !important; }
+        html.light-theme [class~="text-brand-300"],
+        html.light-theme [class~="text-brand-400"],
+        html.light-theme [class~="text-purple-300"],
+        html.light-theme [class~="text-purple-400"] { color: #6d28d9 !important; }
+        html.light-theme [class~="text-emerald-400"] { color: #047857 !important; }
+        html.light-theme [class~="text-cyan-400"] { color: #0e7490 !important; }
+        html.light-theme button.text-white,
+        html.light-theme a.text-white,
+        html.light-theme [class~="bg-brand-500"].text-white,
+        html.light-theme [class~="bg-brand-600"].text-white,
+        html.light-theme [class~="bg-brand-700"].text-white { color: #ffffff !important; }
+        html.light-theme [class~="hover:bg-slate-700"]:hover { background-color: #cbd5e1 !important; }
+        html.light-theme [class~="hover:bg-slate-800"]:hover { background-color: #e2e8f0 !important; }
+        html.light-theme .radar-grid {
+            background-image: radial-gradient(rgba(100, 116, 139, 0.12) 1px, transparent 1px);
+        }
+        html.light-theme .custom-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; }
+        html.light-theme .custom-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-600 selection:text-white">
 
     <div id="admin-login-overlay" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center px-4">
+        <button type="button" data-theme-toggle onclick="toggleAdminTheme()" class="absolute top-4 right-4 p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors" aria-label="Switch to light theme" title="Switch to light theme">
+            <i class="fas fa-sun" aria-hidden="true"></i>
+            <span class="sr-only">Switch theme</span>
+        </button>
         <form id="admin-login-form" class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl">
             <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl font-black mb-4">S</div>
             <h1 class="text-xl font-black text-white">SwiftCart Admin</h1>
@@ -113,6 +194,9 @@
                     <!-- Refresh Feed Button -->
                     <button onclick="refreshMetrics()" class="p-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-all shadow-md active:scale-95" title="Refresh Telemetry">
                         <i class="fas fa-arrows-rotate" id="refresh-icon"></i>
+                    </button>
+                    <button type="button" data-theme-toggle onclick="toggleAdminTheme()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all border border-slate-700" aria-label="Switch to light theme" title="Switch to light theme">
+                        <i class="fas fa-sun" aria-hidden="true"></i>
                     </button>
                     <button onclick="exportData()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all border border-slate-700" title="Download stored data for migration">
                         <i class="fas fa-download"></i>
@@ -525,6 +609,50 @@
 
     </main>
 
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 w-full">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
+            <div class="mb-4">
+                <h3 class="text-base font-extrabold text-white">Product Catalog Management</h3>
+                <p class="text-xs text-slate-400 mt-1">Add products to the storefront or remove them from sale. Removed products stay in past order records.</p>
+            </div>
+            <form id="admin-product-form" onsubmit="createAdminProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <label class="text-xs font-semibold text-slate-300">Product name
+                    <input name="name" required maxlength="120" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="Product name">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Category
+                    <select name="category" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500">
+                        <option value="produce">Fruits & vegetables</option>
+                        <option value="dairy">Dairy & bread</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="drinks">Beverages</option>
+                        <option value="meat">Eggs & protein</option>
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Pack size / weight
+                    <input name="weight" required maxlength="50" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="500 g">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Price (₹)
+                    <input name="price" type="number" min="1" max="10000000" step="1" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="99">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Opening stock
+                    <input name="stock" type="number" min="0" max="1000000" step="1" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="25">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Aisle / bin
+                    <input name="aisle" required maxlength="100" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="A1-Bin02">
+                </label>
+                <label class="text-xs font-semibold text-slate-300 lg:col-span-2">Image URL (optional)
+                    <input name="imageUrl" type="url" maxlength="2000" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="https://example.com/product.jpg">
+                </label>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-500 text-white rounded-xl px-4 py-2.5 text-sm font-bold transition-colors">
+                        <i class="fas fa-plus mr-1"></i> Add product
+                    </button>
+                </div>
+            </form>
+            <div id="admin-products-list" class="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+    </section>
+
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 w-full">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -557,8 +685,30 @@
         let selectedHub = "all";
         let animationFrame;
 
+        function syncThemeToggleButtons() {
+            const lightTheme = document.documentElement.classList.contains('light-theme');
+            document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+                const label = lightTheme ? 'Switch to dark theme' : 'Switch to light theme';
+                button.setAttribute('aria-label', label);
+                button.title = label;
+                button.innerHTML = `<i class="fas ${lightTheme ? 'fa-moon' : 'fa-sun'}" aria-hidden="true"></i><span class="sr-only">${label}</span>`;
+            });
+        }
+
+        function toggleAdminTheme() {
+            const lightTheme = document.documentElement.classList.toggle('light-theme');
+            try {
+                localStorage.setItem('swiftcart-admin-theme', lightTheme ? 'light' : 'dark');
+            } catch (error) {
+                console.warn('Could not save the admin theme preference:', error);
+            }
+            syncThemeToggleButtons();
+        }
+
         // --- 2. Canvas Map Initialization ---
         let adminDetails = null;
+
+        syncThemeToggleButtons();
 
         window.onload = async function() {
             try {
@@ -631,13 +781,14 @@
             ctx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
             const w = mapCanvas.width;
             const h = mapCanvas.height;
+            const lightTheme = document.documentElement.classList.contains('light-theme');
 
             // Background city grid
-            ctx.fillStyle = "#060911";
+            ctx.fillStyle = lightTheme ? "#f8fafc" : "#060911";
             ctx.fillRect(0, 0, w, h);
 
             // Faint city road lines
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+            ctx.strokeStyle = lightTheme ? "rgba(71, 85, 105, 0.12)" : "rgba(255, 255, 255, 0.04)";
             ctx.lineWidth = 1;
             for (let i = 0; i < w; i += 30) {
                 ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
@@ -711,9 +862,9 @@
                 ctx.font = "bold 11px Inter, sans-serif";
                 const label = `${hub.name} (${hub.load}%)`;
                 const textWidth = ctx.measureText(label).width;
-                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+                ctx.fillStyle = lightTheme ? "rgba(255, 255, 255, 0.9)" : "rgba(15, 23, 42, 0.85)";
                 ctx.fillRect(cx - (textWidth / 2) - 6, cy + 18, textWidth + 12, 18);
-                ctx.fillStyle = "#f1f5f9";
+                ctx.fillStyle = lightTheme ? "#0f172a" : "#f1f5f9";
                 ctx.fillText(label, cx, cy + 28);
             });
 
@@ -855,6 +1006,7 @@
         async function loadAdminDetails() {
             adminDetails = await requestJson('/api/admin/details');
             renderAdminDetails();
+            renderManagedProducts();
         }
 
         function renderAdminDetails() {
@@ -880,6 +1032,81 @@
                 }).join('')}</tr>`
             ).join('');
             container.innerHTML = `<table class="min-w-full"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+        }
+
+        function renderManagedProducts() {
+            const container = document.getElementById('admin-products-list');
+            const products = adminDetails?.products || [];
+            if (!products.length) {
+                container.innerHTML = '<p class="text-xs text-slate-400">No products in the catalog.</p>';
+                return;
+            }
+
+            container.innerHTML = products.map((product) => {
+                const active = product.active !== false;
+                const action = active
+                    ? `<button type="button" onclick="deleteAdminProduct(${Number(product.id)})" class="text-xs font-bold text-rose-400 hover:text-rose-300 border border-slate-700 rounded-lg px-2.5 py-1.5">Delete</button>`
+                    : '<span class="text-[10px] font-bold text-slate-500">Removed</span>';
+                return `
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-white truncate">${escapeHtml(product.name)}</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(product.category)} · ${escapeHtml(product.weight)} · Bin ${escapeHtml(product.aisle)}</p>
+                            <p class="text-[11px] text-slate-300 mt-1">₹${Number(product.price).toLocaleString('en-IN')} · Stock ${Number(product.stock)}</p>
+                        </div>
+                        ${action}
+                    </div>`;
+            }).join('');
+        }
+
+        async function createAdminProduct(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            const product = Object.fromEntries(formData.entries());
+            product.price = Number(product.price);
+            product.stock = Number(product.stock);
+
+            let createdProduct;
+            try {
+                createdProduct = await requestJson('/api/admin/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(product)
+                });
+            } catch (error) {
+                showAdminToast(`Could not add product: ${error.message}`);
+                return;
+            }
+
+            form.reset();
+            try {
+                await Promise.all([loadDashboardData(), loadAdminDetails()]);
+                showAdminToast(`${createdProduct.name} added to the storefront.`);
+            } catch (error) {
+                showAdminToast(`Product saved, but dashboard refresh failed: ${error.message}`);
+            }
+        }
+
+        async function deleteAdminProduct(productId) {
+            const product = adminDetails?.products?.find((item) => item.id === productId);
+            if (!product || !window.confirm(`Remove "${product.name}" from the storefront? Past orders will be kept.`)) {
+                return;
+            }
+
+            try {
+                await requestJson(`/api/admin/products/${productId}`, { method: 'DELETE' });
+            } catch (error) {
+                showAdminToast(`Could not remove product: ${error.message}`);
+                return;
+            }
+
+            try {
+                await Promise.all([loadDashboardData(), loadAdminDetails()]);
+                showAdminToast(`${product.name} removed from the storefront.`);
+            } catch (error) {
+                showAdminToast(`Product removed, but dashboard refresh failed: ${error.message}`);
+            }
         }
 
         function escapeHtml(value) {

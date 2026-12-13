@@ -24,6 +24,8 @@ The Express API serves the storefront, customer profile, and admin dashboard. Al
 
 The first start creates `data/swiftcart.json` and seeds the hubs and product catalog. Customer accounts, orders, stock changes, and purchase orders are saved there and remain after a server restart. Keep this file backed up; the `data` directory is excluded from Git because it can contain personal customer data.
 
+Admins can add products from the Product Catalog Management section. Active products are loaded by the storefront from the API; deleting a product hides it from shoppers while preserving its historical order records.
+
 Set `DATA_FILE` to choose another JSON-file location. For example, in PowerShell:
 
 ```powershell

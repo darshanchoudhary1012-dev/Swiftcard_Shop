@@ -33,6 +33,30 @@ test("stores customer accounts, orders, stock, and purchase orders in JSON", asy
         assert.equal(adminLogin.status, 200);
         const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
 
+        const initialCatalogResponse = await fetch(`${baseUrl}/api/products`);
+        assert.equal(initialCatalogResponse.status, 200);
+        assert.equal((await initialCatalogResponse.json()).length, 12);
+
+        const createProductResponse = await fetch(`${baseUrl}/api/admin/products`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Cookie: adminCookie
+            },
+            body: JSON.stringify({
+                name: "Test Apples",
+                category: "produce",
+                weight: "500 g",
+                price: 80,
+                stock: 12,
+                aisle: "A5-Bin01",
+                imageUrl: "https://example.com/apples.jpg"
+            })
+        });
+        assert.equal(createProductResponse.status, 201);
+        const createdProduct = await createProductResponse.json();
+        assert.equal(createdProduct.id, 13);
+
         const register = await fetch(`${baseUrl}/api/auth/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -48,6 +72,27 @@ test("stores customer accounts, orders, stock, and purchase orders in JSON", asy
         });
         assert.equal(register.status, 201);
         const customerCookie = register.headers.get("set-cookie").split(";")[0];
+
+        const updatedCatalog = await fetch(`${baseUrl}/api/products`).then((response) => response.json());
+        assert.equal(updatedCatalog.some((product) => product.id === createdProduct.id), true);
+
+        const deleteProductResponse = await fetch(`${baseUrl}/api/admin/products/${createdProduct.id}`, {
+            method: "DELETE",
+            headers: { Cookie: adminCookie }
+        });
+        assert.equal(deleteProductResponse.status, 200);
+        const visibleCatalog = await fetch(`${baseUrl}/api/products`).then((response) => response.json());
+        assert.equal(visibleCatalog.some((product) => product.id === createdProduct.id), false);
+
+        const deletedProductOrder = await fetch(`${baseUrl}/api/orders`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Cookie: customerCookie
+            },
+            body: JSON.stringify({ items: [{ productId: createdProduct.id, quantity: 1 }] })
+        });
+        assert.equal(deletedProductOrder.status, 400);
 
         const orderResponse = await fetch(`${baseUrl}/api/orders`, {
             method: "POST",
@@ -87,6 +132,7 @@ test("stores customer accounts, orders, stock, and purchase orders in JSON", asy
         assert.equal(state.customers.length, 1);
         assert.equal(state.orders[0].orderStatus, "CANCELLED");
         assert.equal(state.products[0].stock, 45);
+        assert.equal(state.products.find((product) => product.id === createdProduct.id).active, false);
         assert.equal(state.purchaseOrders.length, 1);
 
         const dashboardResponse = await fetch(`${baseUrl}/api/admin/dashboard`, {

@@ -30,6 +30,7 @@ const publicPages = new Map([
     ["rider_tracking.html", "rider_tracking.html"]
 ]);
 const activeOrderStatuses = new Set(["PACKED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "READY_FOR_PICKUP"]);
+const productCategories = new Set(["produce", "dairy", "snacks", "drinks", "meat"]);
 
 app.use(express.json({ limit: "10kb" }));
 app.use((req, res, next) => {
@@ -49,6 +50,19 @@ app.use((req, res, next) => {
 
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok", storage: "json-file" });
+});
+
+app.get("/api/products", async (req, res, next) => {
+    try {
+        const state = await store.read();
+        res.json(state.products
+            .filter((product) => product.active !== false)
+            .sort((left, right) => left.id - right.id)
+            .map(({ id, name, category, weight, price, stock, imageUrl }) =>
+                ({ id, name, category, weight, price, stock, imageUrl: imageUrl || "" })));
+    } catch (error) {
+        next(error);
+    }
 });
 
 function normalizePhone(value) {
@@ -78,6 +92,43 @@ function validateCustomer(value, phoneValue = value?.phone) {
 
 function validatePassword(value) {
     return typeof value === "string" && value.length >= 8 && value.length <= 128;
+}
+
+function validateProduct(value) {
+    const name = String(value?.name || "").trim();
+    const category = String(value?.category || "").trim();
+    const weight = String(value?.weight || "").trim();
+    const aisle = String(value?.aisle || "").trim();
+    const rawPrice = String(value?.price ?? "").trim();
+    const rawStock = String(value?.stock ?? "").trim();
+    const price = Number(rawPrice);
+    const stock = Number(rawStock);
+    const imageUrl = String(value?.imageUrl || "").trim();
+
+    if (name.length < 2 || name.length > 120 ||
+        !productCategories.has(category) ||
+        weight.length < 1 || weight.length > 50 ||
+        aisle.length < 1 || aisle.length > 100 ||
+        !/^\d+$/.test(rawPrice) || !Number.isSafeInteger(price) || price < 1 || price > 10000000 ||
+        !/^\d+$/.test(rawStock) || !Number.isSafeInteger(stock) || stock > 1000000 ||
+        imageUrl.length > 2000) {
+        return null;
+    }
+
+    if (imageUrl) {
+        let parsedImageUrl;
+        try {
+            parsedImageUrl = new URL(imageUrl);
+        } catch {
+            return null;
+        }
+        if (!["http:", "https:"].includes(parsedImageUrl.protocol) ||
+            parsedImageUrl.username || parsedImageUrl.password) {
+            return null;
+        }
+    }
+
+    return { name, category, weight, price, stock, aisle, imageUrl };
 }
 
 async function hashPassword(password) {
@@ -333,7 +384,7 @@ app.post("/api/orders", async (req, res, next) => {
         const order = await store.mutate((state) => {
             const products = [...quantities.keys()].map((productId) =>
                 state.products.find((product) => product.id === productId));
-            if (products.some((product) => !product)) {
+            if (products.some((product) => !product || product.active === false)) {
                 return { error: "One or more cart products are not available.", status: 400 };
             }
 
@@ -508,7 +559,8 @@ app.get("/api/admin/dashboard", requireAdmin, async (req, res, next) => {
                 activeOrderStatuses.has(String(order.orderStatus).toUpperCase())).length,
             todayGmv: todaysOrders.reduce((sum, order) => sum + order.totalAmount, 0),
             todayOrders: todaysOrders.length,
-            criticalSkus: state.products.filter((product) => product.stock <= 15).length,
+            criticalSkus: state.products.filter((product) =>
+                product.active !== false && product.stock <= 15).length,
             averageOrderValue: todaysOrders.length
                 ? Math.round(todaysOrders.reduce((sum, order) => sum + order.totalAmount, 0) / todaysOrders.length)
                 : 0
@@ -537,7 +589,7 @@ app.get("/api/admin/stockouts", requireAdmin, async (req, res, next) => {
     try {
         const state = await store.read();
         res.json(state.products
-            .filter((product) => product.stock <= 15)
+            .filter((product) => product.active !== false && product.stock <= 15)
             .sort((left, right) => left.stock - right.stock || left.name.localeCompare(right.name))
             .map((product) => ({
                 id: product.id,
@@ -567,6 +619,56 @@ app.get("/api/admin/orders", requireAdmin, async (req, res, next) => {
                 itemCount: order.items.reduce((sum, item) => sum + item.qty, 0)
             }));
         res.json(rows);
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post("/api/admin/products", requireAdmin, async (req, res, next) => {
+    const product = validateProduct(req.body);
+    if (!product) {
+        return res.status(400).json({
+            error: "Enter a product name, valid category, weight, positive price, non-negative stock, aisle, and an optional HTTP(S) image URL."
+        });
+    }
+
+    try {
+        const createdProduct = await store.mutate((state) => {
+            const record = {
+                id: state.products.reduce((highest, item) => Math.max(highest, item.id), 0) + 1,
+                ...product,
+                active: true,
+                createdAt: new Date().toISOString()
+            };
+            state.products.push(record);
+            return record;
+        });
+        res.status(201).json(createdProduct);
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.delete("/api/admin/products/:productId", requireAdmin, async (req, res, next) => {
+    const productId = Number(req.params.productId);
+    if (!Number.isSafeInteger(productId) || productId < 1) {
+        return res.status(400).json({ error: "Enter a valid product ID." });
+    }
+
+    try {
+        const result = await store.mutate((state) => {
+            const product = state.products.find((record) => record.id === productId);
+            if (!product || product.active === false) {
+                return null;
+            }
+            product.active = false;
+            product.updatedAt = new Date().toISOString();
+            return { id: product.id, name: product.name };
+        });
+        if (!result) {
+            return res.status(404).json({ error: "Active product not found." });
+        }
+        res.json({ deleted: true, product: result });
     } catch (error) {
         next(error);
     }
@@ -606,8 +708,8 @@ app.get("/api/admin/details", requireAdmin, async (req, res, next) => {
         const products = state.products
             .slice()
             .sort((left, right) => left.id - right.id)
-            .map(({ id, name, category, weight, price, stock, aisle }) =>
-                ({ id, name, category, weight, price, stock, aisle }));
+            .map(({ id, name, category, weight, price, stock, aisle, imageUrl, active }) =>
+                ({ id, name, category, weight, price, stock, aisle, imageUrl: imageUrl || "", active: active !== false }));
         const productNames = new Map(state.products.map((product) => [product.id, product.name]));
         const purchaseOrders = state.purchaseOrders
             .slice()
@@ -658,7 +760,7 @@ app.post("/api/admin/purchase-orders", requireAdmin, async (req, res, next) => {
 
     try {
         const purchaseOrder = await store.mutate((state) => {
-            if (!state.products.some((product) => product.id === productId)) {
+            if (!state.products.some((product) => product.id === productId && product.active !== false)) {
                 return null;
             }
             const record = {
