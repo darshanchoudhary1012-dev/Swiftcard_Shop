@@ -11,7 +11,7 @@ test("initializes seed data and persists updates across store instances", async 
     try {
         const store = createDataStore(filePath);
         await store.initialize();
-        assert.equal((await store.read()).products.length, 12);
+        assert.equal((await store.read()).products.length, 11);
 
         await store.mutate((state) => {
             state.products[0].stock -= 1;

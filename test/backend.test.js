@@ -35,7 +35,7 @@ test("stores customer accounts, orders, stock, and purchase orders in JSON", asy
 
         const initialCatalogResponse = await fetch(`${baseUrl}/api/products`);
         assert.equal(initialCatalogResponse.status, 200);
-        assert.equal((await initialCatalogResponse.json()).length, 12);
+        assert.equal((await initialCatalogResponse.json()).length, 11);
 
         const createProductResponse = await fetch(`${baseUrl}/api/admin/products`, {
             method: "POST",

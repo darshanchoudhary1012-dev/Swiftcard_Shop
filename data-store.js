@@ -19,7 +19,6 @@ const initialState = {
         { id: 7, name: "Lay's India's Magic Masala", category: "snacks", weight: "50 g", price: 20, stock: 80, aisle: "A4-Bin12", imageUrl: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80" },
         { id: 8, name: "Haldiram Ratlami Bhujia Sev", category: "snacks", weight: "200 g", price: 55, stock: 35, aisle: "A4-Bin14", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" },
         { id: 9, name: "Coca Cola Chilled Bottle", category: "drinks", weight: "750 ml", price: 40, stock: 25, aisle: "Cold-DR02", imageUrl: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" },
-        { id: 10, name: "Fresh Curry Cut Chicken", category: "meat", weight: "500 g", price: 165, stock: 9, aisle: "Cold-MT01", imageUrl: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&q=80" },
         { id: 11, name: "Fresh Robusta Bananas", category: "produce", weight: "6 pcs", price: 38, stock: 50, aisle: "A1-Bin04", imageUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80" },
         { id: 12, name: "Dark Choco Chip Cookies", category: "snacks", weight: "120 g", price: 35, stock: 50, aisle: "A4-Bin16", imageUrl: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=400&q=80" }
     ],
