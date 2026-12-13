@@ -57,6 +57,28 @@ test("stores customer accounts, orders, stock, and purchase orders in JSON", asy
         const createdProduct = await createProductResponse.json();
         assert.equal(createdProduct.id, 13);
 
+        const updateProductResponse = await fetch(`${baseUrl}/api/admin/products/${createdProduct.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Cookie: adminCookie
+            },
+            body: JSON.stringify({
+                name: "Updated Test Apples",
+                category: "produce",
+                weight: "1 kg",
+                price: 95,
+                stock: 20,
+                aisle: "A5-Bin02",
+                imageUrl: "https://example.com/updated-apples.jpg"
+            })
+        });
+        assert.equal(updateProductResponse.status, 200);
+        const updatedProduct = await updateProductResponse.json();
+        assert.equal(updatedProduct.name, "Updated Test Apples");
+        assert.equal(updatedProduct.price, 95);
+        assert.equal(updatedProduct.stock, 20);
+
         const register = await fetch(`${baseUrl}/api/auth/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },

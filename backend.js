@@ -649,6 +649,37 @@ app.post("/api/admin/products", requireAdmin, async (req, res, next) => {
     }
 });
 
+app.put("/api/admin/products/:productId", requireAdmin, async (req, res, next) => {
+    const productId = Number(req.params.productId);
+    if (!Number.isSafeInteger(productId) || productId < 1) {
+        return res.status(400).json({ error: "Enter a valid product ID." });
+    }
+
+    const product = validateProduct(req.body);
+    if (!product) {
+        return res.status(400).json({
+            error: "Enter a product name, valid category, weight, positive price, non-negative stock, aisle, and an optional HTTP(S) image URL."
+        });
+    }
+
+    try {
+        const updatedProduct = await store.mutate((state) => {
+            const existing = state.products.find((record) => record.id === productId);
+            if (!existing) {
+                return null;
+            }
+            Object.assign(existing, product, { updatedAt: new Date().toISOString() });
+            return existing;
+        });
+        if (!updatedProduct) {
+            return res.status(404).json({ error: "Product not found." });
+        }
+        res.json(updatedProduct);
+    } catch (error) {
+        next(error);
+    }
+});
+
 app.delete("/api/admin/products/:productId", requireAdmin, async (req, res, next) => {
     const productId = Number(req.params.productId);
     if (!Number.isSafeInteger(productId) || productId < 1) {

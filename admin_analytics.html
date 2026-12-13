@@ -50,9 +50,32 @@
         }
     </script>
     <style>
+        html, body { overflow-x: hidden; }
         .radar-grid {
             background-image: radial-gradient(rgba(139, 92, 246, 0.15) 1px, transparent 1px);
             background-size: 24px 24px;
+        }
+        @media (max-width: 640px) {
+            header .max-w-7xl > div { min-height: 64px; height: auto; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+            header .max-w-7xl > div > div:first-child { max-width: 42%; }
+            header .max-w-7xl > div > div:nth-of-type(2) { display: flex; order: 3; width: 100%; }
+            header .max-w-7xl > div > div:last-child { margin-left: auto; }
+            header .max-w-7xl > div > div:last-child a span { display: none; }
+            header .max-w-7xl > div > div:last-child a { width: 34px; height: 34px; justify-content: center; padding: 0; }
+            header .max-w-7xl > div > div:last-child button { width: 34px; height: 34px; padding: 0; }
+            #hub-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #hubMapCanvas { min-height: 240px; }
+            .radar-grid { border-radius: 20px; }
+            main, section { min-width: 0; }
+            #details-table-content { max-height: 360px; }
+            #admin-products-list { grid-template-columns: 1fr; }
+            #toast-admin { left: 16px; right: 16px; bottom: 16px; justify-content: center; }
+        }
+        @media (max-width: 420px) {
+            .px-4 { padding-left: 12px; padding-right: 12px; }
+            #kpi-fleet, #kpi-gmv, #kpi-aov, #kpi-skus { font-size: 20px; }
+            #hub-cards { grid-template-columns: 1fr; }
+            #hubMapCanvas { min-height: 220px; }
         }
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #111827; }
@@ -671,6 +694,56 @@
         </div>
     </section>
 
+    <div id="edit-product-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/80 backdrop-blur-md px-4 py-6">
+        <div class="w-full max-w-lg max-h-[calc(100vh-48px)] overflow-y-auto bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl custom-scrollbar">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Edit product</h3>
+                    <p class="text-xs text-slate-400 mt-1">Update this product everywhere it appears.</p>
+                </div>
+                <button type="button" onclick="closeEditProductModal()" class="shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" aria-label="Close edit form">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="edit-product-form" onsubmit="updateAdminProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="hidden" name="id">
+                <label class="text-xs font-semibold text-slate-300 sm:col-span-2">Product name
+                    <input name="name" required maxlength="120" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Category
+                    <select name="category" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                        <option value="produce">Fruits & vegetables</option>
+                        <option value="dairy">Dairy & bread</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="drinks">Beverages</option>
+                        <option value="meat">Eggs & protein</option>
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Pack size / weight
+                    <input name="weight" required maxlength="50" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Price (₹)
+                    <input name="price" type="number" min="1" max="10000000" step="1" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-300">Stock
+                    <input name="stock" type="number" min="0" max="1000000" step="1" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-300 sm:col-span-2">Aisle / bin
+                    <input name="aisle" required maxlength="100" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-300 sm:col-span-2">Image URL (optional)
+                    <input name="imageUrl" type="url" maxlength="2000" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-brand-500" placeholder="https://example.com/product.jpg">
+                </label>
+                <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditProductModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-sm font-bold hover:bg-slate-700">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold">
+                        <i class="fas fa-save mr-1"></i> Save changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- In-App Notification Toast (Clean UX, no alert()) -->
     <div id="toast-admin" class="fixed bottom-6 right-6 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 border border-slate-700 pointer-events-none">
         <i class="fas fa-circle-check text-emerald-400 text-sm"></i>
@@ -1044,9 +1117,9 @@
 
             container.innerHTML = products.map((product) => {
                 const active = product.active !== false;
-                const action = active
+                const deleteAction = active
                     ? `<button type="button" onclick="deleteAdminProduct(${Number(product.id)})" class="text-xs font-bold text-rose-400 hover:text-rose-300 border border-slate-700 rounded-lg px-2.5 py-1.5">Delete</button>`
-                    : '<span class="text-[10px] font-bold text-slate-500">Removed</span>';
+                    : '<span class="text-[10px] font-bold text-slate-500 self-center">Removed</span>';
                 return `
                     <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-3">
                         <div class="min-w-0">
@@ -1054,9 +1127,71 @@
                             <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(product.category)} · ${escapeHtml(product.weight)} · Bin ${escapeHtml(product.aisle)}</p>
                             <p class="text-[11px] text-slate-300 mt-1">₹${Number(product.price).toLocaleString('en-IN')} · Stock ${Number(product.stock)}</p>
                         </div>
-                        ${action}
+                        <div class="flex shrink-0 flex-col items-end gap-2">
+                            <button type="button" onclick="openEditProductModal(${Number(product.id)})" class="text-xs font-bold text-brand-300 hover:text-brand-200 border border-brand-700/50 bg-brand-900/30 rounded-lg px-2.5 py-1.5">
+                                <i class="fas fa-pen mr-1"></i>Edit
+                            </button>
+                            ${deleteAction}
+                        </div>
                     </div>`;
             }).join('');
+        }
+
+        function openEditProductModal(productId) {
+            const product = adminDetails?.products?.find((item) => item.id === productId);
+            if (!product) {
+                showAdminToast('Product not found.');
+                return;
+            }
+            const form = document.getElementById('edit-product-form');
+            form.elements.id.value = product.id;
+            form.elements.name.value = product.name;
+            form.elements.category.value = product.category;
+            form.elements.weight.value = product.weight;
+            form.elements.price.value = product.price;
+            form.elements.stock.value = product.stock;
+            form.elements.aisle.value = product.aisle;
+            form.elements.imageUrl.value = product.imageUrl || '';
+            const modal = document.getElementById('edit-product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            form.elements.name.focus();
+        }
+
+        function closeEditProductModal() {
+            const modal = document.getElementById('edit-product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function updateAdminProduct(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            const productId = Number(formData.get('id'));
+            const product = Object.fromEntries(formData.entries());
+            delete product.id;
+            product.price = Number(product.price);
+            product.stock = Number(product.stock);
+
+            try {
+                await requestJson(`/api/admin/products/${productId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(product)
+                });
+            } catch (error) {
+                showAdminToast(`Could not update product: ${error.message}`);
+                return;
+            }
+
+            closeEditProductModal();
+            try {
+                await Promise.all([loadDashboardData(), loadAdminDetails()]);
+                showAdminToast(`${product.name} updated successfully.`);
+            } catch (error) {
+                showAdminToast(`Product updated, but dashboard refresh failed: ${error.message}`);
+            }
         }
 
         async function createAdminProduct(event) {
